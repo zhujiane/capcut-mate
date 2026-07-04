@@ -7,6 +7,10 @@ services:
     volumes:
       - ./html/output:/app/output
       - ./logs:/app/logs
+      - /root/code/AetherVision/Data:/root/code/AetherVision/Data:ro
+      - ./config.py:/app/config.py:ro
+      - ./src/service/add_videos.py:/app/src/service/add_videos.py:ro
+      - ./src/utils/local_material_source.py:/app/src/utils/local_material_source.py:ro
       # - /etc/localtime:/etc/localtime:ro
       # - /etc/timezone:/etc/timezone:ro
     environment:
@@ -18,6 +22,9 @@ services:
       - TIP_URL=https://docs.jcaigc.cn
       # 文件下载大小限制（字节），默认200MB（209715200）
       - DOWNLOAD_FILE_SIZE_LIMIT=209715200
+      # 复用 AetherVision 本地素材，避免关联视频创建草稿时重复下载
+      - AETHERVISION_DATA_ROOT=/root/code/AetherVision/Data
+      - AETHERVISION_PUBLIC_PATH=/project-data
     networks:
       - capcut-mate-network
     mem_limit: 1G
