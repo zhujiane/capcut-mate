@@ -59,3 +59,8 @@ ENABLE_APIKEY = os.getenv("ENABLE_APIKEY", "true").strip().lower() == "true"
 
 # 文件下载大小限制（字节），默认200MB
 DOWNLOAD_FILE_SIZE_LIMIT = int(os.getenv("DOWNLOAD_FILE_SIZE_LIMIT", str(200 * 1024 * 1024)))
+
+# AetherVision 本地项目资源目录。CapCutMate 接收到 /project-data 下的素材 URL 时，
+# 可直接映射到该目录中的本地文件，避免把同一份视频重复下载到草稿 assets 目录。
+AETHERVISION_DATA_ROOT = os.getenv("AETHERVISION_DATA_ROOT", "/root/code/AetherVision/Data")
+AETHERVISION_PUBLIC_PATH = os.getenv("AETHERVISION_PUBLIC_PATH", "/project-data")
