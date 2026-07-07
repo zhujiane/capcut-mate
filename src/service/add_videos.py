@@ -23,6 +23,7 @@ import os
 from src.schemas.add_videos import SegmentInfo
 from src.utils import helper
 from src.utils.download import download
+from src.utils.local_material_source import resolve_local_material_path
 import config
 import json
 import time
@@ -100,7 +101,7 @@ def add_videos(
 
 def _prepare_videos_local_files(draft_url: str, video_infos: str) -> List[Dict[str, Any]]:
     """
-    校验草稿、解析 video_infos、规范化时间字段并下载素材到草稿目录。
+    校验草稿、解析 video_infos、规范化时间字段，并解析或下载素材。
     不含对 ScriptFile 的修改，可在草稿写锁外调用。
     """
     draft_id = helper.get_url_param(draft_url, "draft_id")
@@ -119,7 +120,12 @@ def _prepare_videos_local_files(draft_url: str, video_infos: str) -> List[Dict[s
     for video in videos:
         video["original_start"] = video["start"]
         video["original_end"] = video["end"]
-        video["local_video_path"] = download(url=video["video_url"], save_dir=draft_video_dir)
+        local_video_path = resolve_local_material_path(video["video_url"])
+        if local_video_path:
+            video["local_video_path"] = local_video_path
+            logger.info("Using existing local video material: %s", local_video_path)
+        else:
+            video["local_video_path"] = download(url=video["video_url"], save_dir=draft_video_dir)
 
     return videos
 
@@ -408,7 +414,13 @@ def add_video_to_draft(
             if not os.path.isfile(video_path):
                 raise CustomException(CustomError.VIDEO_ADD_FAILED, f"Missing local file: {video_path}")
         else:
-            video_path = download(url=video["video_url"], save_dir=draft_video_dir)
+            video_path = resolve_local_material_path(video["video_url"])
+            if video_path:
+                if not os.path.isfile(video_path):
+                    raise CustomException(CustomError.VIDEO_ADD_FAILED, f"Missing local file: {video_path}")
+                logger.info("Using existing local video material: %s", video_path)
+            else:
+                video_path = download(url=video["video_url"], save_dir=draft_video_dir)
 
         # 1. 创建视频素材
         video_material = draft.VideoMaterial(video_path)
